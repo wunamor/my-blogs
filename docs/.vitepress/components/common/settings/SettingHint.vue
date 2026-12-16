@@ -16,6 +16,7 @@ defineProps<{
     v-if="text"
     :content="text"
     placement="left"
+    effect="light"
     :trigger="['hover', 'focus']"
     :show-after="80"
     :offset="8"
@@ -51,9 +52,26 @@ defineProps<{
 </style>
 
 <style>
-/* 气泡被 teleport 到 body 下，scoped 样式够不到，只能写成全局 */
-.setting-hint-popper {
+/* 气泡被 teleport 到 body 下，scoped 样式够不到，只能写成全局。
+
+   effect="light" 只给 1px 边框、没有阴影，浅色主题下白底白气泡会糊在页面上；
+   而 Element 默认的 dark 气泡用的是「正文主色」做底，深色主题下正文是浅色，
+   气泡就会变成一块接近纯白的卡片，跟站点风格不搭。
+   所以底色/边框/阴影统一跟站点浮层变量走，和设置面板本身（--vp-c-bg-elv）一致。 */
+.setting-hint-popper.el-popper.is-light {
 	max-width: 220px;
+	border: 1px solid var(--vp-c-divider);
+	border-radius: 8px;
+	background-color: var(--vp-c-bg-elv);
+	box-shadow: var(--vp-shadow-3);
+	color: var(--vp-c-text-1);
+	font-size: 13px;
 	line-height: 1.6;
+}
+
+/* 箭头必须跟着改，否则会露出 Element 默认的深色/白色三角 */
+.setting-hint-popper.el-popper.is-light > .el-popper__arrow::before {
+	border: 1px solid var(--vp-c-divider);
+	background-color: var(--vp-c-bg-elv);
 }
 </style>

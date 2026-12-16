@@ -17,6 +17,11 @@ import { initCodeTools } from './code-interaction'
 // 必须放在项目自己的 style.css 之前，保证两者的覆盖顺序与主分支一致。
 import 'vitepress-theme-teek/index.css'
 
+// 2.45 Element Plus 暗色变量：站点用 html.dark 切深色，和 Element 的约定一致，
+// 引了它之后 el-tooltip 的气泡在深色主题下才会跟着反转配色。
+// 组件自身的 CSS 由 unplugin-vue-components 按需引入，这里只补这一份全局变量。
+import 'element-plus/theme-chalk/dark/css-vars.css'
+
 // 2.5 运行时锚点兜底层（Obsidian 风格链接的浏览器端自愈）
 import { attachClickFallback, fixHashAnchors, patchRouter } from './anchor-compat'
 

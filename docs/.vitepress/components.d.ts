@@ -14,6 +14,7 @@ declare module 'vue' {
     BubbleSortVisualizer: typeof import('./components/algorithm/sort/BubbleSortVisualizer.vue')['default']
     BucketSortVisualizer: typeof import('./components/algorithm/sort/BucketSortVisualizer.vue')['default']
     CountingSortVisualizer: typeof import('./components/algorithm/sort/CountingSortVisualizer.vue')['default']
+    ElTooltip: typeof import('element-plus/es/components/tooltip/index.mjs')['ElTooltip']
     HeapSortVisualizer: typeof import('./components/algorithm/sort/HeapSortVisualizer.vue')['default']
     InsertionSortVisualizer: typeof import('./components/algorithm/sort/InsertionSortVisualizer.vue')['default']
     LC1004MaxConsecutiveOnesIII: typeof import('./components/oj/optimal-algorithm/sliding-window/LC1004MaxConsecutiveOnesIII.vue')['default']

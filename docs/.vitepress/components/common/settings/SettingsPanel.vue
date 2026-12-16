@@ -3,6 +3,7 @@
 // 只负责把 settings-config.ts 里的 SETTINGS 渲染成控件；
 // 自身不读不写 localStorage，状态由父组件传入，交互通过事件抛出去。
 import { SETTINGS } from './settings-config'
+import SettingHint from './SettingHint.vue'
 import SettingRadio from './SettingRadio.vue'
 import SettingSelect from './SettingSelect.vue'
 import SettingToggle from './SettingToggle.vue'
@@ -23,8 +24,11 @@ const emit = defineEmits<{
     </div>
 
     <section v-for="group in SETTINGS" :key="group.id" class="settings-group">
-      <h3 class="settings-group-title">{{ group.title }}</h3>
-      <p v-if="group.description" class="settings-group-desc">{{ group.description }}</p>
+      <!-- 说明文字收进问号提示里，标题行保持一行高，面板更紧凑 -->
+      <div class="settings-group-head">
+        <h3 class="settings-group-title">{{ group.title }}</h3>
+        <SettingHint :text="group.description" />
+      </div>
 
       <SettingSelect
         v-if="group.control === 'select'"
@@ -82,16 +86,15 @@ const emit = defineEmits<{
 	border-top: 1px solid var(--vp-c-divider);
 }
 
+.settings-group-head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
 .settings-group-title {
 	font-size: 13px;
 	font-weight: 600;
 	color: var(--vp-c-text-2);
-}
-
-.settings-group-desc {
-	margin-top: 4px;
-	font-size: 12px;
-	line-height: 1.5;
-	color: var(--vp-c-text-3);
 }
 </style>

@@ -88,8 +88,10 @@ for(var k in ok){var v=s[k];if(typeof v==="string"&&ok[k].indexOf(v)>-1&&v!==def
 		// 注意：Teek 的插件与项目自己的插件是「并集」，两边都要保留
 		plugins: [...vitePlugins, ...(teek.vite?.plugins ?? [])],
 		// Teek 在 SSR 阶段会 import VitePress 的 CSS，必须让它走 Vite 处理，
-		// 否则渲染页面时会报 Unknown file extension ".css"（来自 defineTeekConfig 的默认值）
-		ssr: { noExternal: ['vitepress-theme-teek'] },
+		// 否则渲染页面时会报 Unknown file extension ".css"（来自 defineTeekConfig 的默认值）。
+		// Element Plus 同理：按需引入注入的是 `element-plus/es/components/*/style/css`，
+		// 里面直接 import .css，外部化给 Node 会直接崩。
+		ssr: { noExternal: ['vitepress-theme-teek', 'element-plus'] },
 		resolve: {
 			alias: {
 				// 核心魔法：以后代码里遇到 '@components'，就等同于指向当前目录下的 components 文件夹

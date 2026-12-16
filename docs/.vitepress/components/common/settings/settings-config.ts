@@ -83,7 +83,7 @@ export const SETTINGS: SettingGroup[] = [
   {
     id: 'motion',
     title: '过渡动画',
-    description: '关闭后切页、切主题不再有动画',
+    description: '关闭后，主题切换扩散、菜单与浮层弹入、悬停反馈都不再播放动画',
     control: 'toggle',
     default: 'on',
     options: [

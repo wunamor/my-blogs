@@ -13,12 +13,21 @@ const emit = defineEmits<{
   (event: 'select', value: string): void
 }>()
 
+/** 「开」选项（含 value / label），取整个对象方便同时拿文案和值 */
 const onOption = computed(() => props.group.options[0])
+/** 「关」选项；控件只支持两个状态，缺项时按「关」处理 */
 const offOption = computed(() => props.group.options[1])
-const isOn = computed(() => props.value === onOption.value)
 
+/**
+ * 是否处于「开」状态。
+ * 注意比的是选项的 value 字符串，不是 computed 本身，
+ * 否则会拿字符串和对象相比、永远为 false（这正是上一版点不亮的原因）。
+ */
+const isOn = computed(() => props.value === onOption.value?.value)
+
+/** 点击切换：开 → 关，其余一律当关 → 开 */
 function toggle() {
-  emit('select', isOn.value ? offOption.value : onOption.value)
+  emit('select', isOn.value ? offOption.value?.value : onOption.value?.value)
 }
 </script>
 
@@ -34,7 +43,7 @@ function toggle() {
     <span class="toggle-track" :class="{ on: isOn }">
       <span class="toggle-thumb" />
     </span>
-    <span class="toggle-label">{{ isOn ? onOption.label : offOption.label }}</span>
+    <span class="toggle-label">{{ isOn ? onOption?.label : offOption?.label }}</span>
   </button>
 </template>
 

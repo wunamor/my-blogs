@@ -59,15 +59,16 @@ export default defineConfig({
 		['link', { rel: 'icon', href: '/logo.png' }],
 		// 首屏渲染前应用已保存的站点设置（主题色 / 阅读宽度 / 字号 / 动效），
 		// 避免刷新时先按默认样式渲染一下再跳到用户的选择。
-		// 存储键与字段名必须和 components/common/settings/settings-config.ts 保持一致。
+		// 存储键与字段名必须和 components/common/settings/settings-config.ts 保持一致；
+		// 这里额外带一份选项白名单，手改 localStorage 或旧版本残留（含早期 bug 存进去的对象）
+		// 不会被写成 data-* 属性。
 		[
 			'script',
 			{},
-			`try{var s=JSON.parse(localStorage.getItem('my-notes:settings:v1')||'{}')||{};var d=document.documentElement;
-if(s.themeColor&&s.themeColor!=='default')d.dataset.themeColor=s.themeColor;
-if(s.docWidth&&s.docWidth!=='standard')d.dataset.docWidth=s.docWidth;
-if(s.fontSize&&s.fontSize!=='md')d.dataset.fontSize=s.fontSize;
-if(s.motion&&s.motion!=='on')d.dataset.motion=s.motion}catch(e){}`,
+			`try{var s=JSON.parse(localStorage.getItem("my-notes:settings:v1")||"{}")||{},d=document.documentElement,
+ok={themeColor:["default","cyan","emerald","orange","fuchsia"],docWidth:["standard","wide","full"],fontSize:["sm","md","lg"],motion:["on","off"]},
+def={themeColor:"default",docWidth:"standard",fontSize:"md",motion:"on"};
+for(var k in ok){var v=s[k];if(typeof v==="string"&&ok[k].indexOf(v)>-1&&v!==def[k])d.dataset[k]=v}}catch(e){}`,
 		],
 	],
 	cleanUrls: true,

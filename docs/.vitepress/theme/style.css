@@ -394,49 +394,58 @@ html.dark[data-theme-color='fuchsia'] {
 }
 
 /* =======================================
-   ⚙️ 站点设置：阅读宽度
-   只动正文列宽，导航栏 / 侧栏 / 目录保持 VitePress 原样。
-   VitePress 默认值：有侧栏时正文 688px，无侧栏时 752~784px。
-   选择器带上 html[data-*]，特异性高于 VPDoc.vue 里的 scoped 规则，
-   所以不需要 !important。
+   ⚙️ 站点设置：阅读宽度（三档）
+   只动正文列宽，导航栏 / 左侧栏保持 VitePress 原样。
+   实测（1518px 窗口、带右侧目录）：
+     标准 = 688px  VitePress 原生上限，不写属性即走这里
+     宽   = 778px  正文吃满「目录之外」的可用空间
+     全宽 = 1034px 隐藏右侧「本页目录」，把它的 256px 让给正文
+   正文列的物理上限 = 容器宽 - 右侧目录 - 两侧内边距，
+   所以只调 max-width 只有 688 / 778 两种结果，
+   想再宽必须把目录的位置让出来。
 ====================================== */
 
-html[data-doc-width='wide'] .VPDoc.has-aside .content-container {
-	max-width: 880px;
-}
-
-html[data-doc-width='wide'] .VPDoc:not(.has-sidebar) .content {
-	max-width: 880px;
-}
-
-html[data-doc-width='wider'] .VPDoc.has-aside .content-container {
-	max-width: 1040px;
-}
-
-html[data-doc-width='wider'] .VPDoc:not(.has-sidebar) .content {
-	max-width: 1040px;
-}
-
+/* 宽 / 全宽：先取消 688px 上限 */
+html[data-doc-width='wide'] .VPDoc.has-aside .content-container,
 html[data-doc-width='full'] .VPDoc.has-aside .content-container {
 	max-width: none;
 }
 
+/* 全宽：让出右侧目录的空间，正文再宽一档（窄屏下目录本来就隐藏，这条无副作用） */
+html[data-doc-width='full'] .VPDoc.has-aside .aside {
+	display: none;
+}
+
+/* 没有左侧栏的页面不受目录挤压，用固定上限兜住行长，
+   否则在超宽屏上会拉成一整行长句 */
+html[data-doc-width='wide'] .VPDoc:not(.has-sidebar) .content {
+	max-width: 900px;
+}
+
 html[data-doc-width='full'] .VPDoc:not(.has-sidebar) .content {
-	max-width: none;
+	max-width: 1100px;
 }
 
 /* =======================================
-   ⚙️ 站点设置：正文字号
-   只改正文继承的字号；标题、导航、代码块保持原尺寸，
-   避免整页比例被拉变形。
+   ⚙️ 站点设置：正文字号（三档）
+   只改正文继承的字号；标题、导航保持原尺寸，避免整页比例被拉变形。
+   标准 = 站点原生 16px，不写属性。
+   档差取 2px（14 / 16 / 18）：1px 的差别肉眼几乎看不出来。
 ====================================== */
 
 html[data-font-size='sm'] .vp-doc {
-	font-size: 15px;
+	font-size: 14px;
 }
 
 html[data-font-size='lg'] .vp-doc {
-	font-size: 17.5px;
+	font-size: 18px;
+}
+
+/* VitePress 把引用块里的段落写死成 16px，
+   不放开的话「小 / 大」两档对引用块里的文字无效 */
+html[data-font-size='sm'] .vp-doc blockquote > p,
+html[data-font-size='lg'] .vp-doc blockquote > p {
+	font-size: inherit;
 }
 
 /* =======================================

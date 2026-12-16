@@ -22,14 +22,20 @@ import Spoiler from '@components/common/content/Spoiler.vue'
 import ArticleMetadata from '@components/common/content/ArticleMetadata.vue'
 // 🌳 导读页子树速览表格（数据来自 theme/tree.data.ts）
 import DirectoryTree from '@components/common/content/DirectoryTree.vue'
+// ⚙️ 导航栏右侧的站点设置入口（主题色等，见 components/common/settings/）
+import SettingsMenu from '@components/common/settings/SettingsMenu.vue'
 
 export default {
 	extends: DefaultTheme,
 
-	// 使用 Layout 渲染函数，利用 doc-before 插槽将组件注入到文章顶部
+	// 使用 Layout 渲染函数，利用插槽把组件注入到页面中
 	Layout: () => {
 		return h(DefaultTheme.Layout, null, {
 			'doc-before': () => h(ArticleMetadata),
+			// 桌面端：导航栏右侧、GitHub 图标之后的设置入口
+			'nav-bar-content-after': () => h(SettingsMenu),
+			// 移动端：窄屏时导航栏这块会被汉堡菜单替代，把设置区铺进菜单里
+			'nav-screen-content-after': () => h(SettingsMenu, { mode: 'inline' }),
 		})
 	},
 

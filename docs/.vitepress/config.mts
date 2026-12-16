@@ -22,7 +22,17 @@ export default defineConfig({
 	lang: 'zh-CN',
 	title: '我的学习笔记',
 	description: '记录驾考与编程知识',
-	head: [['link', { rel: 'icon', href: '/logo.png' }]],
+	head: [
+		['link', { rel: 'icon', href: '/logo.png' }],
+		// 首屏渲染前应用已保存的站点设置（目前只有主题色），
+		// 避免刷新时先闪一下默认靛蓝再变色。
+		// 存储键必须与 components/common/settings/settings-config.ts 的 STORAGE_KEY 保持一致。
+		[
+			'script',
+			{},
+			`try{var s=JSON.parse(localStorage.getItem('my-notes:settings:v1')||'{}');if(s&&s.themeColor&&s.themeColor!=='default'){document.documentElement.dataset.themeColor=s.themeColor}}catch(e){}`,
+		],
+	],
 	cleanUrls: true,
 	lastUpdated: true,
 

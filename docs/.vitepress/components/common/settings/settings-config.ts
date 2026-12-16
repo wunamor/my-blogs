@@ -1,27 +1,35 @@
 // .vitepress/components/common/settings/settings-config.ts
 // 站点「设置」面板的唯一数据源。
-// 新增一项配置 = 在 SETTINGS 里加一个分组 + 在 SettingsPanel.vue 里补对应渲染分支
-// + 在 applySetting 里补一条应用逻辑（如果它需要作用到 DOM）。
-// 主题色的具体色值不写在这里，只写 data-theme-color 属性，
-// 真正的色值在 theme/style.css 里按亮/暗两套声明，方便新增和回滚。
+// 新增一项配置 = 在 SETTINGS 里加一个分组 + 在 applySetting 里补一条应用逻辑
+// + 在 SettingsPanel.vue 里补一种控件渲染（如果用了新的 control 类型）。
+// 具体色值/宽度不写在这里，只写 data-* 属性值，
+// 真正的规则在 theme/style.css 里按亮/暗两套声明，方便新增和回滚。
+
+/** 面板里可用的控件类型：
+ *  - select：下拉框（选项多时自动出现搜索框）
+ *  - radio ：互斥单选，视觉上是分段按钮（选项 ≤ 4 时最舒服）
+ *  - toggle：二选一开关（选项固定为「开 / 关」两项）
+ */
+export type SettingControl = 'select' | 'radio' | 'toggle'
 
 export interface SettingOption {
   /** 存进 localStorage、同时作为 data-* 属性值 */
   value: string
   /** 面板里展示的名字 */
   label: string
-  /** 面板上的小圆点预览色，与实际生效色值保持一致即可 */
-  preview: string
+  /** 可选：选项前面的小圆点预览色，只有主题色这类需要 */
+  preview?: string
 }
 
 export interface SettingGroup {
-  /** 同时作为 localStorage 里的字段名 */
+  /** 同时作为 localStorage 里的字段名和 html 上的 data-* 属性名 */
   id: string
   title: string
   /** 一句话说明这项设置影响什么，避免用户误以为是换肤 */
   description?: string
-  /** 目前只有色板；后续可扩展成 select / toggle / range */
-  type: 'palette'
+  control: SettingControl
+  /** 下拉框是否允许搜索（默认允许）；选项 ≤ 5 时即使允许也不会显示搜索框 */
+  searchable?: boolean
   options: SettingOption[]
 }
 
@@ -30,13 +38,46 @@ export const SETTINGS: SettingGroup[] = [
     id: 'themeColor',
     title: '主题色',
     description: '影响链接、按钮、侧栏高亮与正文加粗',
-    type: 'palette',
+    control: 'select',
     options: [
       { value: 'default', label: '靛蓝', preview: '#3451b2' },
       { value: 'cyan', label: '青蓝', preview: '#0e7490' },
       { value: 'emerald', label: '松绿', preview: '#047857' },
       { value: 'orange', label: '暖橙', preview: '#c2410c' },
       { value: 'fuchsia', label: '玫紫', preview: '#a21caf' },
+    ],
+  },
+  {
+    id: 'docWidth',
+    title: '阅读宽度',
+    description: '只改正文列宽，导航与侧栏不动',
+    control: 'radio',
+    options: [
+      { value: 'standard', label: '标准' },
+      { value: 'wide', label: '宽' },
+      { value: 'wider', label: '更宽' },
+      { value: 'full', label: '全宽' },
+    ],
+  },
+  {
+    id: 'fontSize',
+    title: '正文字号',
+    description: '只影响正文文字，标题与导航不变',
+    control: 'radio',
+    options: [
+      { value: 'sm', label: '小' },
+      { value: 'md', label: '标准' },
+      { value: 'lg', label: '大' },
+    ],
+  },
+  {
+    id: 'motion',
+    title: '过渡动画',
+    description: '关闭后切页、切主题不再有动画',
+    control: 'toggle',
+    options: [
+      { value: 'on', label: '开' },
+      { value: 'off', label: '关' },
     ],
   },
 ]
@@ -70,13 +111,33 @@ export function saveSettings(values: Record<string, string>): void {
   }
 }
 
-/** 把某一项设置作用到 DOM 上；新增配置项时在这里加对应分支 */
+/**
+ * 把某一项设置作用到 DOM 上；新增配置项时在这里加对应分支。
+ * 约定：值是默认值时不写属性，直接交回站点本身的默认样式，
+ * 这样以后调整默认值只需要改 CSS，不用迁移用户数据。
+ */
 export function applySetting(id: string, value: string): void {
   if (typeof document === 'undefined') return
-  if (id === 'themeColor') {
-    // default 表示「不覆盖」，交回 VitePress 自带的靛蓝
-    if (value === 'default') delete document.documentElement.dataset.themeColor
-    else document.documentElement.dataset.themeColor = value
+  const root = document.documentElement
+  const fallback = DEFAULT_SETTINGS[id]
+
+  switch (id) {
+    case 'themeColor':
+      if (value === fallback) delete root.dataset.themeColor
+      else root.dataset.themeColor = value
+      break
+    case 'docWidth':
+      if (value === fallback) delete root.dataset.docWidth
+      else root.dataset.docWidth = value
+      break
+    case 'fontSize':
+      if (value === fallback) delete root.dataset.fontSize
+      else root.dataset.fontSize = value
+      break
+    case 'motion':
+      if (value === fallback) delete root.dataset.motion
+      else root.dataset.motion = value
+      break
   }
 }
 

@@ -136,12 +136,22 @@ onBeforeUnmount(() => {
 	position: absolute;
 	top: calc(100% + 4px);
 	right: 0;
-	width: 268px;
+	width: 300px;
 	border: 1px solid var(--vp-c-divider);
 	border-radius: 12px;
 	background-color: var(--vp-c-bg-elv);
 	box-shadow: var(--vp-shadow-3);
 	z-index: 80;
+}
+
+/* 窗口特别矮时才允许浮层内部滚动：平时不设 overflow，
+   否则下拉列表会被浮层的裁剪边界切掉。
+   代价是矮窗口下展开下拉时可能需要滚一下，正常屏幕不会遇到。 */
+@media (max-height: 720px) {
+	.settings-panel {
+		max-height: calc(100vh - var(--vp-nav-height) - 24px);
+		overflow-y: auto;
+	}
 }
 
 /* 移动端内嵌形态：与汉堡菜单里的其它区块保持一致的间距 */

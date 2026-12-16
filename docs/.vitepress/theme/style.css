@@ -392,3 +392,72 @@ html.dark[data-theme-color='fuchsia'] {
 	--vp-c-brand-3: #c026d3;
 	--vp-c-brand-soft: rgba(232, 121, 249, 0.16);
 }
+
+/* =======================================
+   ⚙️ 站点设置：阅读宽度
+   只动正文列宽，导航栏 / 侧栏 / 目录保持 VitePress 原样。
+   VitePress 默认值：有侧栏时正文 688px，无侧栏时 752~784px。
+   选择器带上 html[data-*]，特异性高于 VPDoc.vue 里的 scoped 规则，
+   所以不需要 !important。
+====================================== */
+
+html[data-doc-width='wide'] .VPDoc.has-aside .content-container {
+	max-width: 880px;
+}
+
+html[data-doc-width='wide'] .VPDoc:not(.has-sidebar) .content {
+	max-width: 880px;
+}
+
+html[data-doc-width='wider'] .VPDoc.has-aside .content-container {
+	max-width: 1040px;
+}
+
+html[data-doc-width='wider'] .VPDoc:not(.has-sidebar) .content {
+	max-width: 1040px;
+}
+
+html[data-doc-width='full'] .VPDoc.has-aside .content-container {
+	max-width: none;
+}
+
+html[data-doc-width='full'] .VPDoc:not(.has-sidebar) .content {
+	max-width: none;
+}
+
+/* =======================================
+   ⚙️ 站点设置：正文字号
+   只改正文继承的字号；标题、导航、代码块保持原尺寸，
+   避免整页比例被拉变形。
+====================================== */
+
+html[data-font-size='sm'] .vp-doc {
+	font-size: 15px;
+}
+
+html[data-font-size='lg'] .vp-doc {
+	font-size: 17.5px;
+}
+
+/* =======================================
+   ⚙️ 站点设置：过渡动画
+   关闭后不做任何过渡与动画，包括 Teek 的深浅色切换扩散、
+   页面渐入和各类 hover 过渡。
+====================================== */
+
+html[data-motion='off'] {
+	scroll-behavior: auto !important;
+}
+
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+	transition: none !important;
+	animation: none !important;
+}
+
+html[data-motion='off']::view-transition-group(*),
+html[data-motion='off']::view-transition-old(*),
+html[data-motion='off']::view-transition-new(*) {
+	animation: none !important;
+}

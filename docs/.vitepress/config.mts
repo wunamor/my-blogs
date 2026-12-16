@@ -46,6 +46,9 @@ const teek = defineTeekConfig({
 		imageViewer: { enabled: false },
 	},
 	articleUpdate: { enabled: false },
+	// 站点没有评论系统，Teek 却会无条件渲染「前往评论」按钮（commentConfig.enabled 恒为 true），
+	// 点下去没有目标，直接关掉；回到顶部按钮不受影响。
+	toComment: { enabled: false },
 })
 
 export default defineConfig({
@@ -54,13 +57,17 @@ export default defineConfig({
 	description: '记录驾考与编程知识',
 	head: [
 		['link', { rel: 'icon', href: '/logo.png' }],
-		// 首屏渲染前应用已保存的站点设置（目前只有主题色），
-		// 避免刷新时先闪一下默认靛蓝再变色。
-		// 存储键必须与 components/common/settings/settings-config.ts 的 STORAGE_KEY 保持一致。
+		// 首屏渲染前应用已保存的站点设置（主题色 / 阅读宽度 / 字号 / 动效），
+		// 避免刷新时先按默认样式渲染一下再跳到用户的选择。
+		// 存储键与字段名必须和 components/common/settings/settings-config.ts 保持一致。
 		[
 			'script',
 			{},
-			`try{var s=JSON.parse(localStorage.getItem('my-notes:settings:v1')||'{}');if(s&&s.themeColor&&s.themeColor!=='default'){document.documentElement.dataset.themeColor=s.themeColor}}catch(e){}`,
+			`try{var s=JSON.parse(localStorage.getItem('my-notes:settings:v1')||'{}')||{};var d=document.documentElement;
+if(s.themeColor&&s.themeColor!=='default')d.dataset.themeColor=s.themeColor;
+if(s.docWidth&&s.docWidth!=='standard')d.dataset.docWidth=s.docWidth;
+if(s.fontSize&&s.fontSize!=='md')d.dataset.fontSize=s.fontSize;
+if(s.motion&&s.motion!=='on')d.dataset.motion=s.motion}catch(e){}`,
 		],
 	],
 	cleanUrls: true,

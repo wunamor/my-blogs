@@ -1,5 +1,7 @@
 // .vitepress/theme/index.ts
-import DefaultTheme from 'vitepress/theme'
+// 🧪 Teek 试装分支：主题从 VitePress 默认主题换成 vitepress-theme-teek，
+// 但保留本工程原有的 Layout 插槽注入与 enhanceApp 逻辑。
+import Teek from 'vitepress-theme-teek'
 import { onMounted, watch, nextTick, h } from 'vue'
 import { useRoute } from 'vitepress'
 
@@ -10,6 +12,10 @@ import 'viewerjs/dist/viewer.css'
 // 2. 引入抽离出来的数学公式交互逻辑
 import { initMathCopy } from './math-interaction'
 import { initCodeTools } from './code-interaction'
+
+// 2.4 🧪 Teek 主题样式（必引，否则组件只有结构没有外观）。
+// 必须放在项目自己的 style.css 之前，保证两者的覆盖顺序与主分支一致。
+import 'vitepress-theme-teek/index.css'
 
 // 2.5 运行时锚点兜底层（Obsidian 风格链接的浏览器端自愈）
 import { attachClickFallback, fixHashAnchors, patchRouter } from './anchor-compat'
@@ -26,11 +32,13 @@ import DirectoryTree from '@components/common/content/DirectoryTree.vue'
 import SettingsMenu from '@components/common/settings/SettingsMenu.vue'
 
 export default {
-	extends: DefaultTheme,
+	extends: Teek,
 
 	// 使用 Layout 渲染函数，利用插槽把组件注入到页面中
+	// 说明：Teek 的 Layout 会先渲染自己的内容，再把未消费的插槽转发给默认主题，
+	// 所以下面这三个插槽名仍然沿用 VitePress 的约定。
 	Layout: () => {
-		return h(DefaultTheme.Layout, null, {
+		return h(Teek.Layout, null, {
 			'doc-before': () => h(ArticleMetadata),
 			// 桌面端：导航栏右侧、GitHub 图标之后的设置入口
 			'nav-bar-content-after': () => h(SettingsMenu),
@@ -40,7 +48,10 @@ export default {
 	},
 
 	// 💡 新增：enhanceApp 专门用来扩展 Vue 应用级别的内容（如注册全局组件）
-	enhanceApp({ app, router }) {
+	// ⚠️ 换成 Teek 后必须手动调用 Teek 的 enhanceApp，否则它的全局组件与
+	//    首页/归档页等功能组件不会注册（覆盖 enhanceApp 等于覆盖父主题实现）。
+	async enhanceApp({ app, router, siteData }) {
+		await Teek.enhanceApp({ app, siteData, router })
 		// 2. 注册基础排版组件
 		app.component('Spoiler', Spoiler)
 		app.component('ArticleMetadata', ArticleMetadata)

@@ -18,7 +18,8 @@
     "micromatch": "^4.0.8",
     "unplugin-vue-components": "^30.0.0",
     "vitepress": "^1.6.4",
-    "vitepress-sidebar": "^1.39.0"
+    "vitepress-sidebar": "^1.39.0",
+    "vitepress-theme-teek": "1.6.3"
   },
   "dependencies": {
     "viewerjs": "^1.11.7"

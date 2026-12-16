@@ -1,5 +1,6 @@
 // .vitepress/config.mts
 import { defineConfig } from 'vitepress'
+import { defineTeekConfig } from 'vitepress-theme-teek/config'
 import { fileURLToPath } from 'node:url'
 
 // 💡 导入各种抽离出来的配置和逻辑
@@ -17,6 +18,35 @@ import { imageCaptionPlugin } from './plugins/markdown-image-caption.mts'
 import { codeToolPlugin } from './plugins/markdown-code-tool.mts'
 import { obsidianAnchorCompat } from './configs/obsidian-anchor-compat.mts'
 import { mysqlLanguage } from './languages/mysql.mts'
+
+// 🧪 Teek 试装配置。
+// 只取它带来的「主题外观」，把与现有工程重叠的插件全部关掉：
+//   - sidebar      → 继续用项目自己的 vitepress-sidebar（theme-config.mts）
+//   - permalink    → 现有路径规则不变，附件死链豁免也不受影响
+//   - mdH1         → 由 obsidianAnchorCompat 生成 #dir-title 锚点，避免双写 H1
+//   - docAnalysis  → 字数/阅读时长用自己的 word-count.mjs 口径
+// 另外关掉与自研功能重复的 UI：
+//   - themeEnhance → 自研设置面板（导航栏齿轮）
+//   - codeBlock    → 自研 codeToolPlugin（复制/折叠按钮）
+//   - articleAnalyze.showInfo / imageViewer → 自研 ArticleMetadata + Viewer.js
+//   - articleUpdate → VitePress 自带 lastUpdated 已经有了
+const teek = defineTeekConfig({
+	teekHome: false,
+	vpHome: true,
+	vitePlugins: {
+		sidebar: false,
+		permalink: false,
+		mdH1: false,
+		docAnalysis: false,
+	},
+	themeEnhance: { enabled: false },
+	codeBlock: { enabled: false },
+	articleAnalyze: {
+		showInfo: false,
+		imageViewer: { enabled: false },
+	},
+	articleUpdate: { enabled: false },
+})
 
 export default defineConfig({
 	lang: 'zh-CN',
@@ -47,7 +77,11 @@ export default defineConfig({
 	ignoreDeadLinks: [/^\/attachments\//],
 
 	vite: {
-		plugins: vitePlugins,
+		// 注意：Teek 的插件与项目自己的插件是「并集」，两边都要保留
+		plugins: [...vitePlugins, ...(teek.vite?.plugins ?? [])],
+		// Teek 在 SSR 阶段会 import VitePress 的 CSS，必须让它走 Vite 处理，
+		// 否则渲染页面时会报 Unknown file extension ".css"（来自 defineTeekConfig 的默认值）
+		ssr: { noExternal: ['vitepress-theme-teek'] },
 		resolve: {
 			alias: {
 				// 核心魔法：以后代码里遇到 '@components'，就等同于指向当前目录下的 components 文件夹
@@ -72,10 +106,15 @@ export default defineConfig({
 			md.use(codeToolPlugin)
 			// 兼容层放最后：需要等其余核心规则把标题 token 全部就绪
 			md.use(obsidianAnchorCompat)
+			// Teek 的 Markdown 扩展（:::demo / :::note / 任务列表等）是纯 opt-in 语法，
+			// 不写就不会影响现有笔记的渲染
+			teek.markdown?.config?.(md)
 		},
 		math: true,
 	},
 
 	// 直接挂载外部引入的主题配置
-	themeConfig,
+	// Teek 的配置项（teekHome / banner / footerInfo 等）与项目自己的配置键不重叠，
+	// 这里把项目配置放在后面，确保 nav / sidebar / search / footer 仍以项目为准。
+	themeConfig: { ...(teek.themeConfig ?? {}), ...themeConfig },
 })

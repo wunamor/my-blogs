@@ -28,6 +28,7 @@ defineProps<{
 
 <style scoped>
 .setting-hint {
+	position: relative;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -42,6 +43,16 @@ defineProps<{
 	transition:
 		color 0.2s,
 		border-color 0.2s;
+}
+
+/* 触屏热区：视觉仍是 15px 圆点，可点范围扩到 24×24（WCAG 2.2 的最小目标尺寸）。
+   伪元素挂在按钮上，点/悬停扩出来的区域依旧命中按钮本身；
+   取 24px 而不是更大，是因为标题行只有 6px 间距，再大会压到标题文字上。 */
+.setting-hint::after {
+	content: '';
+	position: absolute;
+	inset: -4.5px;
+	border-radius: 50%;
 }
 
 .setting-hint:hover,

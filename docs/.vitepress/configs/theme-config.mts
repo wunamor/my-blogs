@@ -6,7 +6,9 @@ import { scanDir, createNameResolver, stripNumericPrefix } from '../../../script
 
 // 👇 自动生成导航栏的函数
 function autoGetNavs() {
-  const rules = ['*', '!.*', '!public'];
+  // !test：docs/test 是本地临时草稿目录（已在 .gitignore 中），
+  // 这里排除掉，避免它出现在导航栏和搜索索引里。
+  const rules = ['*', '!.*', '!public', '!test'];
   const { directories } = scanDir('docs', rules);
   return [
     { text: '首页', link: '/' },

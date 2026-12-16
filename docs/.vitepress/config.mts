@@ -26,6 +26,10 @@ export default defineConfig({
 	cleanUrls: true,
 	lastUpdated: true,
 
+	// docs/test 是本地临时草稿目录（已在 .gitignore 中，不会上线），
+	// 这里一并排除，避免它进入构建产物和本地搜索索引。
+	srcExclude: ['test/**'],
+
 	// 附件下载链接（/attachments/... 指向 docs/public）不是页面：
 	// VitePress 的死链检查只认 pages 与 `${path}.html`，而 .sql 这类后缀
 	// 又不在它的 KNOWN_EXTENSIONS 资源白名单里（xlsx/zip/pdf 在，所以旧链接没事），
